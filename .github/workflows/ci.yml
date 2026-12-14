@@ -84,6 +84,7 @@ jobs:
         env:
           MONGODB_URI: "mongodb+srv://ci-placeholder:ci-placeholder@cluster.example.invalid/hirelens"
           JWT_SECRET: "ci-placeholder-only-never-used-in-production-32bytes"
+          HIRELENS_INTERNAL_INGEST_SECRET: "ci-placeholder-ingest-secret-never-used-in-production-32b"
           GEMINI_API_KEY: "ci-placeholder-key"
           CORS_ALLOWED_ORIGINS: "https://example.invalid"
         run: docker compose config --quiet
