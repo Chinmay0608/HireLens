@@ -1,0 +1,238 @@
+spring:
+  application:
+    name: hirelens-backend
+  threads:
+    virtual:
+      enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/hirelens}
+      database: ${MONGODB_DATABASE:hirelens}
+      auto-index-creation: false
+  ai:
+    retry:
+      max-attempts: 1
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:unconfigured}
+        vertex-ai: false
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
+            temperature: ${GEMINI_TEMPERATURE:0.2}
+            max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:4096}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,mongo
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+hirelens:
+  apply:
+    internal:
+      ingest-secret: ${HIRELENS_INTERNAL_INGEST_SECRET:}
+      max-timestamp-skew-seconds: ${HIRELENS_INTERNAL_MAX_SKEW_SECONDS:300}
+      max-batch-jobs: ${HIRELENS_INTERNAL_MAX_BATCH_JOBS:100}
+  auth:
+    enabled: ${HIRELENS_AUTH_ENABLED:true}
+    jwt:
+      secret: ${JWT_SECRET:}
+      issuer: ${JWT_ISSUER:hirelens}
+      audience: ${JWT_AUDIENCE:hirelens-api}
+      extension-audience: ${JWT_EXTENSION_AUDIENCE:hirelens-extension}
+      expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+      extension-expiration-minutes: ${JWT_EXTENSION_EXPIRATION_MINUTES:60}
+  limits:
+    enabled: ${HIRELENS_LIMITS_ENABLED:true}
+    trust-forwarded-headers: ${HIRELENS_TRUST_FORWARDED_HEADERS:false}
+    trusted-proxy-cidrs: ${HIRELENS_TRUSTED_PROXY_CIDRS:127.0.0.1/32,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    max-tracked-buckets: ${HIRELENS_MAX_TRACKED_BUCKETS:10000}
+    rate-limit:
+      auth-register:
+        capacity: ${HIRELENS_RL_AUTH_REGISTER_CAPACITY:5}
+        window-seconds: ${HIRELENS_RL_AUTH_REGISTER_WINDOW_SECONDS:900}
+      auth-login:
+        capacity: ${HIRELENS_RL_AUTH_LOGIN_CAPACITY:10}
+        window-seconds: ${HIRELENS_RL_AUTH_LOGIN_WINDOW_SECONDS:300}
+      resume-upload:
+        capacity: ${HIRELENS_RL_RESUME_UPLOAD_CAPACITY:10}
+        window-seconds: ${HIRELENS_RL_RESUME_UPLOAD_WINDOW_SECONDS:60}
+      analysis-create:
+        capacity: ${HIRELENS_RL_ANALYSIS_CREATE_CAPACITY:6}
+        window-seconds: ${HIRELENS_RL_ANALYSIS_CREATE_WINDOW_SECONDS:60}
+      fixer-create:
+        capacity: ${HIRELENS_RL_FIXER_CREATE_CAPACITY:6}
+        window-seconds: ${HIRELENS_RL_FIXER_CREATE_WINDOW_SECONDS:60}
+      fixer-preview:
+        capacity: ${HIRELENS_RL_FIXER_PREVIEW_CAPACITY:20}
+        window-seconds: ${HIRELENS_RL_FIXER_PREVIEW_WINDOW_SECONDS:60}
+      fixer-export:
+        capacity: ${HIRELENS_RL_FIXER_EXPORT_CAPACITY:10}
+        window-seconds: ${HIRELENS_RL_FIXER_EXPORT_WINDOW_SECONDS:60}
+      fixer-mutate:
+        capacity: ${HIRELENS_RL_FIXER_MUTATE_CAPACITY:30}
+        window-seconds: ${HIRELENS_RL_FIXER_MUTATE_WINDOW_SECONDS:60}
+      apply-profile-mutate:
+        capacity: ${HIRELENS_RL_APPLY_PROFILE_MUTATE_CAPACITY:20}
+        window-seconds: ${HIRELENS_RL_APPLY_PROFILE_MUTATE_WINDOW_SECONDS:60}
+      apply-answer-mutate:
+        capacity: ${HIRELENS_RL_APPLY_ANSWER_MUTATE_CAPACITY:30}
+        window-seconds: ${HIRELENS_RL_APPLY_ANSWER_MUTATE_WINDOW_SECONDS:60}
+      apply-job-mutate:
+        capacity: ${HIRELENS_RL_APPLY_JOB_MUTATE_CAPACITY:60}
+        window-seconds: ${HIRELENS_RL_APPLY_JOB_MUTATE_WINDOW_SECONDS:60}
+      apply-draft-mutate:
+        capacity: ${HIRELENS_RL_APPLY_DRAFT_MUTATE_CAPACITY:30}
+        window-seconds: ${HIRELENS_RL_APPLY_DRAFT_MUTATE_WINDOW_SECONDS:60}
+      apply-ai-draft:
+        capacity: ${HIRELENS_RL_APPLY_AI_DRAFT_CAPACITY:10}
+        window-seconds: ${HIRELENS_RL_APPLY_AI_DRAFT_WINDOW_SECONDS:60}
+      apply-extension-call:
+        capacity: ${HIRELENS_RL_APPLY_EXTENSION_CALL_CAPACITY:60}
+        window-seconds: ${HIRELENS_RL_APPLY_EXTENSION_CALL_WINDOW_SECONDS:60}
+      health-check:
+        capacity: ${HIRELENS_RL_HEALTH_CHECK_CAPACITY:60}
+        window-seconds: ${HIRELENS_RL_HEALTH_CHECK_WINDOW_SECONDS:60}
+    quota:
+      max-analyses-per-day: ${HIRELENS_MAX_ANALYSES_PER_DAY:20}
+      max-fixer-sessions-per-day: ${HIRELENS_MAX_FIXER_SESSIONS_PER_DAY:15}
+      max-apply-ai-drafts-per-day: ${HIRELENS_MAX_APPLY_AI_DRAFTS_PER_DAY:30}
+      max-concurrent-analyses-per-user: ${HIRELENS_MAX_CONCURRENT_ANALYSES_PER_USER:2}
+      prevent-duplicate-in-flight-analysis: ${HIRELENS_PREVENT_DUPLICATE_IN_FLIGHT:true}
+    storage:
+      max-active-resumes-per-user: ${HIRELENS_MAX_ACTIVE_RESUMES_PER_USER:10}
+    sse:
+      max-concurrent-per-user: ${HIRELENS_MAX_SSE_PER_USER:5}
+      max-concurrent-per-analysis: ${HIRELENS_MAX_SSE_PER_ANALYSIS:3}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    allowed-extension-origins: ${CORS_ALLOWED_EXTENSION_ORIGINS:}
+  owner:
+    default-local-id: ${HIRELENS_LOCAL_OWNER_ID:local-default-user}
+  mongo:
+    uri-configured: ${MONGODB_URI:}
+    fail-fast-indexes: ${HIRELENS_MONGO_FAIL_FAST_INDEXES:false}
+  health:
+    expose-details: ${HIRELENS_HEALTH_EXPOSE_DETAILS:true}
+    require-database: ${HIRELENS_HEALTH_REQUIRE_DATABASE:false}
+  ai:
+    api-key: ${GEMINI_API_KEY:}
+    default-model: ${GEMINI_MODEL:gemini-3.1-flash-lite}
+    fallback-models: ${GEMINI_FALLBACK_MODELS:}
+    temperature: ${GEMINI_TEMPERATURE:0.2}
+    max-output-tokens: ${GEMINI_MAX_OUTPUT_TOKENS:4096}
+    request-timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:30}
+    total-request-deadline-seconds: ${GEMINI_TOTAL_DEADLINE_SECONDS:55}
+    fixer-deadline-seconds: ${GEMINI_FIXER_DEADLINE_SECONDS:45}
+    max-retries: ${GEMINI_MAX_RETRIES:2}
+    initial-retry-backoff-ms: ${GEMINI_RETRY_BACKOFF_MS:1000}
+    max-retry-backoff-ms: ${GEMINI_MAX_RETRY_BACKOFF_MS:6000}
+    max-resume-chars: 30000
+    max-job-description-chars: 20000
+    circuit-breaker:
+      enabled: ${GEMINI_CB_ENABLED:true}
+      failure-threshold: ${GEMINI_CB_FAILURE_THRESHOLD:5}
+      open-seconds: ${GEMINI_CB_OPEN_SECONDS:45}
+      half-open-max-probes: ${GEMINI_CB_HALF_OPEN_MAX_PROBES:1}
+  orchestration:
+    max-concurrent-agents: ${HIRELENS_MAX_CONCURRENT_AGENTS:4}
+    agent-timeout-seconds: ${HIRELENS_AGENT_TIMEOUT_SECONDS:60}
+    minimum-quorum: 5
+    disagreement-spread-threshold: 25
+    perspective-divergence-threshold: 20
+    ats-structural-weight: 0.35
+    ats-semantic-weight: 0.65
+    weights:
+      HIRING_MANAGER: 22
+      TECHNICAL_LEAD: 22
+      ATS_GATEKEEPER: 18
+      RECRUITER: 12
+      COMPETITIVE_BENCHMARK: 12
+      CEO: 8
+      HR: 6
+    stale-reaper:
+      enabled: ${HIRELENS_STALE_REAPER_ENABLED:true}
+      scheduling-enabled: ${HIRELENS_STALE_REAPER_SCHEDULING_ENABLED:true}
+      interval-ms: ${HIRELENS_STALE_REAPER_INTERVAL_MS:60000}
+      stale-timeout-minutes: ${HIRELENS_STALE_ANALYSIS_TIMEOUT_MINUTES:10}
+  resume:
+    ingestion:
+      max-file-size-bytes: 5242880
+      max-pdf-pages: 10
+      max-extracted-chars: 150000
+      min-extracted-chars: 20
+      scanned-chars-per-page-threshold: 80
+      nearly-empty-page-char-threshold: 35
+      docx-min-inflate-ratio: 0.01
+      docx-max-entry-size-bytes: 10485760
+      docx-max-uncompressed-bytes: 20971520
+      docx-max-zip-entries: 500
+    ats:
+      weights:
+        extractable-text-quality: 25
+        essential-section-coverage: 25
+        contact-presence: 15
+        length-and-density: 20
+        formatting-cleanliness: 15
+      default-seniority-profile: MID_LEVEL
+      profiles:
+        ENTRY_LEVEL:
+          min-pages: 1
+          max-pages: 2
+          min-words: 200
+          max-words: 900
+          allow-projects-as-experience: true
+        MID_LEVEL:
+          min-pages: 1
+          max-pages: 2
+          min-words: 280
+          max-words: 1400
+          allow-projects-as-experience: false
+        SENIOR:
+          min-pages: 1
+          max-pages: 3
+          min-words: 380
+          max-words: 2200
+          allow-projects-as-experience: false
+        LEADERSHIP:
+          min-pages: 2
+          max-pages: 4
+          min-words: 450
+          max-words: 2800
+          allow-projects-as-experience: false
+        ACADEMIC_CV:
+          min-pages: 1
+          max-pages: 10
+          min-words: 400
+          max-words: 8000
+          allow-projects-as-experience: true
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [%X{correlationId:-none}] %logger{36} - %msg%n"

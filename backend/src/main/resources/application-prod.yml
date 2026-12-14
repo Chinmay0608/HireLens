@@ -1,0 +1,70 @@
+# Production Spring Boot profile — all secrets must come from environment variables.
+# No development fallbacks or local single-user bypasses are permitted.
+spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
+      database: ${MONGODB_DATABASE:hirelens}
+      auto-index-creation: false
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+
+server:
+  forward-headers-strategy: native
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+  tomcat:
+    remoteip:
+      remote-ip-header: X-Forwarded-For
+      protocol-header: X-Forwarded-Proto
+      internal-proxies: 10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|0:0:0:0:0:0:0:1|::1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,mongo
+
+hirelens:
+  auth:
+    enabled: true
+    jwt:
+      secret: ${JWT_SECRET}
+      issuer: ${JWT_ISSUER:hirelens}
+      expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  limits:
+    enabled: true
+    trust-forwarded-headers: ${HIRELENS_TRUST_FORWARDED_HEADERS:true}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  mongo:
+    uri-configured: ${MONGODB_URI}
+    fail-fast-indexes: ${HIRELENS_MONGO_FAIL_FAST_INDEXES:true}
+  ai:
+    api-key: ${GEMINI_API_KEY}
+  health:
+    expose-details: false
+    require-database: true
+
+logging:
+  level:
+    root: INFO
+    com.hirelens: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.mongodb.driver: WARN

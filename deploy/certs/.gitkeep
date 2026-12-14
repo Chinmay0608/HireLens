@@ -1,0 +1,1 @@
+# Mount fullchain.pem and privkey.pem here (or point TLS_CERTS_DIR to /etc/letsencrypt/live/<domain>) to enable HTTPS + HSTS.

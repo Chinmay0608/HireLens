@@ -1,0 +1,45 @@
+hirelens:
+  auth:
+    enabled: false
+  limits:
+    enabled: true
+    rate-limit:
+      auth-register:
+        capacity: 60
+        window-seconds: 60
+      auth-login:
+        capacity: 60
+        window-seconds: 60
+      resume-upload:
+        capacity: 60
+        window-seconds: 60
+      analysis-create:
+        capacity: 60
+        window-seconds: 60
+      fixer-create:
+        capacity: 60
+        window-seconds: 60
+      fixer-preview:
+        capacity: 120
+        window-seconds: 60
+      fixer-export:
+        capacity: 60
+        window-seconds: 60
+      fixer-mutate:
+        capacity: 120
+        window-seconds: 60
+      health-check:
+        capacity: 240
+        window-seconds: 60
+    quota:
+      max-analyses-per-day: 200
+      max-fixer-sessions-per-day: 200
+      max-concurrent-analyses-per-user: 5
+      prevent-duplicate-in-flight-analysis: true
+    storage:
+      max-active-resumes-per-user: 50
+
+management:
+  endpoint:
+    health:
+      show-details: always
